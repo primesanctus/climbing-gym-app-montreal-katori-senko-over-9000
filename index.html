@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Montreal Bouldering Gyms</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0f11;--surface:#16181c;--surface2:#1e2026;--surface3:#252830;--border:#2a2d35;--border2:#383c47;--text:#f0f1f3;--muted:#7a7f8e;--subtle:#4a4f5e;--green:#00e5a0;--green-dim:#00b87f;--green-bg:#001f16;--blue:#4d9fff;--blue-bg:#001829;--amber:#ffb347;--amber-bg:#1f1400;--accent:#00e5a0;--orange:#ff6b35;--orange-bg:#1f0e08;--purple:#b87fff;--purple-bg:#16082a;--mono:'DM Mono',monospace;--sans:'Syne',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.25;pointer-events:none;z-index:0}
+  .app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 5rem}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:.4rem}
+  h1{font-size:clamp(24px,5vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:.5rem}
+  h1 span{color:var(--accent)}
+  .sub{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:2rem}
+  .sub::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center}
+  .stat-n{font-size:20px;font-weight:800;color:var(--accent)}
+  .stat-l{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+  .plbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:.6rem}
+  .ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+  .ctrl label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+  select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:600;padding:8px 32px 8px 10px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f8e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer;transition:border-color .15s}
+  select:hover,select:focus{border-color:var(--border2);outline:none}
+  .zone-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1rem}
+  .zbtn{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
+  .zbtn.za{border-color:var(--accent);color:var(--accent);background:var(--green-bg)}
+  .zbtn.zi{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+  .zbtn.zs{border-color:var(--purple);color:var(--purple);background:var(--purple-bg)}
+  .weight-row{display:flex;align-items:center;gap:10px}
+  .wlbl{font-family:var(--mono);font-size:10px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+  input[type=range]{flex:1;appearance:none;height:4px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent);cursor:pointer;transition:transform .15s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+  .wbadge{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;min-width:120px;text-align:right}
+  .rhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+  .rlbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .rcnt{font-family:var(--mono);font-size:11px;color:var(--subtle)}
+  .gym-list{display:flex;flex-direction:column;gap:9px}
+  .gc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;animation:fadeUp .3s ease both;transition:border-color .2s,transform .15s}
+  .gc:hover{border-color:var(--border2);transform:translateY(-1px)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .gc:nth-child(1){animation-delay:.03s}.gc:nth-child(2){animation-delay:.06s}.gc:nth-child(3){animation-delay:.09s}.gc:nth-child(4){animation-delay:.12s}.gc:nth-child(5){animation-delay:.15s}.gc:nth-child(6){animation-delay:.18s}.gc:nth-child(7){animation-delay:.21s}.gc:nth-child(8){animation-delay:.24s}.gc:nth-child(9){animation-delay:.27s}.gc:nth-child(10){animation-delay:.30s}.gc:nth-child(11){animation-delay:.33s}.gc:nth-child(12){animation-delay:.36s}.gc:nth-child(13){animation-delay:.39s}.gc:nth-child(14){animation-delay:.42s}.gc:nth-child(15){animation-delay:.45s}
+  .gc.rk1{border-color:var(--green-dim);background:linear-gradient(135deg,#001f16 0%,var(--surface) 55%)}.gc.rk1::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),transparent)}
+  .gc.rk2{border-color:#2a5c8a;background:linear-gradient(135deg,#001829 0%,var(--surface) 55%)}.gc.rk2::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+  .gc.rk3{border-color:#6b4e1a;background:linear-gradient(135deg,#1f1400 0%,var(--surface) 55%)}.gc.rk3::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--amber),transparent)}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:9px}
+  .cleft{flex:1;min-width:0}
+  .brow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+  .rbadge{display:inline-flex;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+  .r1{background:var(--green-bg);color:var(--green);border:1px solid #004d35}.r2{background:var(--blue-bg);color:var(--blue);border:1px solid #003d6b}.r3{background:var(--amber-bg);color:var(--amber);border:1px solid #4d3800}.rn{background:var(--surface2);color:var(--subtle);border:1px solid var(--border)}
+  .zpill{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+  .zi{background:var(--blue-bg);color:var(--blue);border:1px solid #003d6b}
+  .zs{background:var(--purple-bg);color:var(--purple);border:1px solid #3a1560}
+  .dpill{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--green-bg);color:var(--green);border:1px solid #004d35}
+  .gname{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em;line-height:1.2}
+  .cright{text-align:right;flex-shrink:0}
+  .pm{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .pm.r1{color:var(--green)}.pm.r2{color:var(--blue)}.pm.r3{color:var(--amber)}.pm.rn{color:var(--text)}
+  .porig{font-family:var(--mono);font-size:10px;color:var(--subtle);text-decoration:line-through;margin-top:2px}
+  .plbl{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  .cmeta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-bottom:7px}
+  .chip{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .chip svg{opacity:.5;flex-shrink:0}
+  .ftags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+  .ftag{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--surface3);color:var(--muted);border:1px solid var(--border)}
+  .cnote{font-size:11px;color:var(--muted);font-style:italic;margin-bottom:8px;padding:5px 9px;background:var(--surface2);border-radius:5px;border-left:2px solid var(--accent)}
+  .cbot{display:flex;align-items:center;gap:8px}
+  .sw{flex:1}
+  .st{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+  .sf{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .sf.r1{background:var(--green)}.sf.r2{background:var(--blue)}.sf.r3{background:var(--amber)}.sf.rn{background:var(--subtle)}
+  .bgrp{display:flex;gap:6px;flex-shrink:0}
+  .btn{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-decoration:none;text-transform:uppercase;padding:5px 9px;border-radius:6px;border:1px solid var(--border);color:var(--muted);background:transparent;white-space:nowrap;transition:all .15s}
+  .btn:hover{color:var(--text);border-color:var(--border2)}
+  .bmaps{border-color:#3d2010;color:var(--orange);background:var(--orange-bg)}.bmaps:hover{border-color:var(--orange);background:#2a1508;color:#ff8c5a}
+  .footer{margin-top:2.5rem;text-align:center;font-family:var(--mono);font-size:10px;color:var(--subtle);letter-spacing:.06em;line-height:1.9}
+  .footer a{color:var(--muted);text-decoration:none}.footer a:hover{color:var(--accent)}
+  @media(max-width:500px){.ctrl-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wbadge{display:none}.pm{font-size:18px}.bl{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eyebrow">Greater Montreal · Bouldering</div>
+  <h1>Find your <span>gym</span> today</h1>
+  <div class="sub">Ranked by price + distance from 1050 Drummond, Montreal</div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="sTotal">15</div><div class="stat-l">Gyms</div></div>
+    <div class="stat"><div class="stat-n" id="sShown">15</div><div class="stat-l">Shown</div></div>
+    <div class="stat"><div class="stat-n" id="sBest">—</div><div class="stat-l">Best price</div></div>
+    <div class="stat"><div class="stat-n" id="sClose">—</div><div class="stat-l">Closest</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="plbl">Filters</div>
+    <div class="ctrl-grid">
+      <div class="ctrl"><label>Day of visit</label><select id="daySelect"></select></div>
+      <div class="ctrl"><label>Pass type</label>
+        <select id="passSelect">
+          <option value="regular">Regular day pass</option>
+          <option value="offpeak">Off-peak / Early bird</option>
+          <option value="week">1-Week prepaid</option>
+        </select>
+      </div>
+    </div>
+    <div class="plbl">Zone</div>
+    <div class="zone-row" id="zoneRow">
+      <button class="zbtn za" data-zone="all">All zones</button>
+      <button class="zbtn" data-zone="island">Montreal Island</button>
+      <button class="zbtn" data-zone="south">South Shore</button>
+    </div>
+    <div class="weight-row">
+      <span class="wlbl">Priority</span>
+      <input type="range" id="weightSlider" min="0" max="100" value="60" step="5">
+      <span class="wbadge" id="wLabel">60% price · 40% dist</span>
+    </div>
+  </div>
+
+  <div class="rhdr">
+    <span class="rlbl">Results</span>
+    <span class="rcnt" id="rcnt"></span>
+  </div>
+  <div class="gym-list" id="gymList"></div>
+
+  <div class="footer">
+    <p>Prices in CAD before taxes · Distances straight-line from 1050 Drummond St</p>
+    <p>Data researched April 2025 · Always verify on gym website before visiting</p>
+  </div>
+</div>
+<script>
+const HOME={lat:45.4989,lng:-73.5716};
+const HOME_ADDR="1050+Drummond+St,+Montreal,+QC";
+
+const gyms=[
+  // ── Montreal Island ──────────────────────────────────────────────────────
+  {name:"Allez-Up (Verdun)",zone:"island",reg:23.95,offpeak:null,week:null,days:{},closing:"M–F midnight · WE 22h",notes:"Outdoor silo climbing in summer. Ropes + bouldering. Eco-conscious.",features:["Ropes","Bouldering","Outdoor","Café"],metro:"Verdun · De l'Église",lat:45.4578,lng:-73.5717,link:"https://allezup.com/en/info/pricing/",addr:"1555+Rue+Saint-Patrick,+Montreal,+QC"},
+  {name:"Allez-Up (Mile End)",zone:"island",reg:23.95,offpeak:null,week:null,days:{},closing:"M–F midnight · WE 22h",notes:"Ropes + bouldering in the Mile End neighbourhood.",features:["Ropes","Bouldering","Café"],metro:"Mile End · Rosemont",lat:45.5258,lng:-73.5986,link:"https://allezup.com/en/info/pricing/",addr:"1350+Av.+Van+Horne,+Montreal,+QC"},
+  {name:"Bloc Shop Chabanel",zone:"island",reg:19.00,offpeak:15.00,week:26.00,days:{friday:10},closing:"M–F 10h–23h · WE 9h–21h",notes:"Fridays only $10 all day (Vendredix). Off-peak: weekdays before 15h or WE after 15h.",features:["Bouldering","Café","Bar","Shop","Coaching app"],metro:"Chabanel · Sauvé",lat:45.5280,lng:-73.6530,link:"https://blocshop.com/tarifs/",addr:"1370+Chabanel+O,+Montreal,+QC"},
+  {name:"Bloc Shop Hochelaga",zone:"island",reg:19.00,offpeak:15.00,week:26.00,days:{friday:10},closing:"M–F 10h–23h · WE 9h–21h",notes:"Fridays only $10 all day (Vendredix). Physio + massage on site.",features:["Bouldering","Café","Bar","Physio","Massage"],metro:"Hochelaga · Frontenac",lat:45.5484,lng:-73.5399,link:"https://blocshop.com/tarifs/",addr:"2985+Ste-Catherine+E,+Montreal,+QC"},
+  {name:"Bloc Shop Mile-Ex",zone:"island",reg:19.00,offpeak:15.00,week:26.00,days:{friday:10},closing:"M–F 10h–23h · WE 9h–21h",notes:"Fridays only $10 all day (Vendredix). Trendy neighbourhood gym.",features:["Bouldering","Café","Bar","Shop"],metro:"Mile-Ex · Beaubien",lat:45.5335,lng:-73.6232,link:"https://blocshop.com/tarifs/",addr:"6595A+Saint-Urbain,+Montreal,+QC"},
+  {name:"Café Bloc",zone:"island",reg:24.75,offpeak:null,week:34.00,days:{},closing:"M–F 23h · WE 21h",notes:"Espresso + climbing on Saint-Laurent Blvd. Sauna. Physio on site.",features:["Bouldering","Café","Sauna","Physio"],metro:"Saint-Laurent · Place-des-Arts",lat:45.5088,lng:-73.5700,link:"https://cafebloc.com/tarifs-escalade-bloc-montreal",addr:"1209+Boul.+Saint-Laurent,+Montreal,+QC"},
+  {name:"Canyon Escalade",zone:"island",reg:24.00,offpeak:null,week:null,days:{saturday:10,sunday:10},closing:"Tue–Sat 23h · Sun–Mon 22h",notes:"Weekend special price after 16h.",features:["Bouldering","Ropes"],metro:"East Montreal · Radisson",lat:45.5580,lng:-73.5280,link:"https://canyonescalade.com/abonnements-et-tarifs/",addr:"8240+Rue+Hochelaga,+Montreal,+QC"},
+  {name:"Hook Escalade",zone:"island",reg:24.00,offpeak:null,week:38.00,days:{thursday:15},closing:"M–F 23h · WE 22h",notes:"Thursday special price.",features:["Bouldering","Ropes"],metro:"North End · Henri-Bourassa",lat:45.5870,lng:-73.6880,link:"https://www.hookescalade.com/tarifs",addr:"3505+Boul.+Saint-Martin+O,+Laval,+QC"},
+  {name:"Le Mouv'",zone:"island",reg:22.50,offpeak:null,week:null,days:{monday:14.50,saturday:11.25},closing:"M–F 23h · WE 21h",notes:"Monday special + Saturday 2-for-1 after 17h.",features:["Bouldering","Ropes"],metro:"Saint-Michel · Jean-Talon E",lat:45.5580,lng:-73.6110,link:"https://www.lemouv.ca/promotion.html",addr:"7171+Rue+Jean-Talon+E,+Montreal,+QC"},
+  {name:"Monolithe Bloc",zone:"island",reg:20.00,offpeak:12.00,week:25.00,days:{monday:12,tuesday:12,wednesday:12,thursday:12,friday:12,saturday:12,sunday:12},closing:"22h every day",notes:"$12 evening special after 20h every single day — best nightly deal in the city.",features:["Bouldering","Training area"],metro:"Viau · PIE-IX",lat:45.5530,lng:-73.5440,link:"https://www.escalademonolithe.com/tarifs",addr:"4300+Rue+Sherbrooke+E,+Montreal,+QC"},
+  {name:"Shakti Rock Gym",zone:"island",reg:20.00,offpeak:null,week:null,days:{},closing:"M–F 22h · WE 20h",notes:"Community gym. Ropes + bouldering in Rosemont.",features:["Bouldering","Ropes"],metro:"Rosemont · Beaubien",lat:45.5410,lng:-73.5820,link:"https://shaktirockgym.com/rates",addr:"4710+Rue+Clark,+Montreal,+QC"},
+  {name:"Zéro Gravité",zone:"island",reg:25.00,offpeak:19.75,week:null,days:{saturday:19.75,sunday:19.75},closing:"M–F 6h30–23h · WE 9h–21h",notes:"Climbing + yoga included. Off-peak: weekdays before 15h or after 21h. Sat 2-for-1 after 16h.",features:["Bouldering","Ropes","Yoga","Massage","Physio","Nutrition"],metro:"Plateau · Papineau",lat:45.5298,lng:-73.5725,link:"https://zero-gravite.ca/en/pricing/",addr:"4519+Avenue+Papineau,+Montreal,+QC"},
+  // ── South Shore ───────────────────────────────────────────────────────────
+  {name:"Rose Bloc Brossard",zone:"south",reg:28.00,offpeak:null,week:42.00,days:{},closing:"M–F 23h · WE 22h",notes:"Premium bouldering hub. Kilter, Moon & Tension boards. Sauna. Restaurant.",features:["Bouldering","Competition wall","Kilter/Moon","Sauna","Restaurant","Shop"],metro:"Brossard · Greenfield Park",lat:45.4678,lng:-73.4680,link:"https://www.rosebloc.com/tarifs-et-horaires",addr:"1800+Avenue+Auguste,+Greenfield+Park,+QC"},
+  {name:"Rose Bloc Longueuil",zone:"south",reg:28.00,offpeak:null,week:42.00,days:{},closing:"M–F 23h · WE 22h",notes:"Opened Oct 2024. Competition + classic walls, speed wall, sauna, dry & eucalyptus steam sauna.",features:["Bouldering","Competition wall","Speed wall","Kilter/Moon","Sauna","Restaurant"],metro:"Longueuil · Marie-Victorin",lat:45.5280,lng:-73.4850,link:"https://www.rosebloc.com/tarifs-et-horaires",addr:"1100+Boul.+Marie-Victorin,+Longueuil,+QC"},
+  {name:"Le Crux Boisbriand",zone:"island",reg:22.00,offpeak:null,week:null,days:{},closing:"M–F 22h · WE 20h",notes:"Full-service north shore gym. Ropes + bouldering. Near A-15.",features:["Bouldering","Ropes","Training area","Shop"],metro:"North Shore · Boisbriand",lat:45.6120,lng:-73.8460,link:"https://lecrux.ca",addr:"2285+Boul.+Curé-Labelle,+Boisbriand,+QC"},
+];
+
+const dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dayKeys=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+
+function haversine(a,b){const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+
+function getPrice(g,day,pass){
+  const k=dayKeys[day],sp=g.days[k];
+  if(pass==="offpeak")return g.offpeak!==null?g.offpeak:g.reg;
+  if(pass==="week")return g.week!==null?g.week:g.reg;
+  return sp!==undefined?sp:g.reg;
+}
+
+function mapsUrl(g){return`https://www.google.com/maps/dir/?api=1&origin=${HOME_ADDR}&destination=${encodeURIComponent(g.addr)}&travelmode=transit`}
+
+// Day dropdown
+const sel=document.getElementById("daySelect");
+const today=new Date().getDay();
+dayNames.forEach((d,i)=>{const o=document.createElement("option");o.value=i;o.textContent=d+(i===today?" (today)":"");if(i===today)o.selected=true;sel.appendChild(o)});
+
+// Zone buttons
+let activeZone="all";
+document.getElementById("zoneRow").addEventListener("click",e=>{
+  const b=e.target.closest(".zbtn");if(!b)return;
+  activeZone=b.dataset.zone;
+  document.querySelectorAll(".zbtn").forEach(x=>x.className="zbtn");
+  b.classList.add(activeZone==="all"?"za":activeZone==="island"?"zi":"zs");
+  render();
+});
+
+const iPin=`<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M6 1C4.07 1 2.5 2.57 2.5 4.5c0 2.6 3.5 6.5 3.5 6.5s3.5-3.9 3.5-6.5C9.5 2.57 7.93 1 6 1zm0 4.75a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" fill="currentColor"/></svg>`;
+const iClock=`<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5V6l1.5 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+const iRoute=`<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><circle cx="2.5" cy="2.5" r="1.5" stroke="currentColor" stroke-width="1.1"/><circle cx="9.5" cy="9.5" r="1.5" stroke="currentColor" stroke-width="1.1"/><path d="M2.5 4v1.5a2 2 0 002 2H9.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+const iMaps=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/></svg>`;
+const iPric=`<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1.5" y="2.5" width="9" height="7" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="M1.5 5h9" stroke="currentColor" stroke-width="1.1"/><path d="M4 7.5h1.5M7 7.5h1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+
+function render(){
+  const day=parseInt(sel.value);
+  const pass=document.getElementById("passSelect").value;
+  const pw=parseInt(document.getElementById("weightSlider").value)/100;
+  const dw=1-pw;
+  document.getElementById("wLabel").textContent=`${Math.round(pw*100)}% price · ${Math.round(dw*100)}% dist`;
+
+  const pool=activeZone==="all"?gyms:gyms.filter(g=>g.zone===activeZone);
+  const data=pool.map(g=>{const price=getPrice(g,day,pass),dist=haversine(HOME,{lat:g.lat,lng:g.lng});return{...g,price,dist}});
+
+  const minP=Math.min(...data.map(d=>d.price)),maxP=Math.max(...data.map(d=>d.price));
+  const minD=Math.min(...data.map(d=>d.dist)),maxD=Math.max(...data.map(d=>d.dist));
+  data.forEach(d=>{const pS=maxP===minP?0:(d.price-minP)/(maxP-minP),dS=maxD===minD?0:(d.dist-minD)/(maxD-minD);d.score=pw*pS+dw*dS});
+  data.sort((a,b)=>a.score-b.score);
+  const maxSc=Math.max(...data.map(d=>d.score));
+
+  document.getElementById("sTotal").textContent=gyms.length;
+  document.getElementById("sShown").textContent=data.length;
+  document.getElementById("sBest").textContent="$"+Math.min(...data.map(d=>d.price)).toFixed(0);
+  document.getElementById("sClose").textContent=Math.min(...data.map(d=>d.dist)).toFixed(1)+"km";
+  document.getElementById("rcnt").textContent=`${data.length} gym${data.length!==1?"s":""} · sorted by score`;
+
+  const list=document.getElementById("gymList");
+  list.innerHTML="";
+
+  data.forEach((g,i)=>{
+    const rank=i+1,rc=rank===1?"r1":rank===2?"r2":rank===3?"r3":"rn";
+    const rkLbl=rank===1?"Best pick":rank===2?"Runner-up":rank===3?"3rd place":`#${rank}`;
+    const barPct=maxSc>0?Math.round((1-g.score/maxSc)*100):100;
+    const isSpecial=g.price<g.reg,hasDayDeal=g.days[dayKeys[day]]!==undefined;
+    const zp=g.zone==="island"?`<span class="zpill zi">Island</span>`:`<span class="zpill zs">South Shore</span>`;
+    const ftags=g.features.map(f=>`<span class="ftag">${f}</span>`).join("");
+
+    const card=document.createElement("div");
+    card.className=`gc rk${rank<=3?rank:"n"}`;
+    card.innerHTML=`
+      <div class="ctop">
+        <div class="cleft">
+          <div class="brow"><span class="rbadge ${rc}">${rkLbl}</span>${zp}${hasDayDeal?`<span class="dpill">day deal</span>`:""}</div>
+          <div class="gname">${g.name}</div>
+        </div>
+        <div class="cright">
+          <div class="pm ${rc}">$${g.price.toFixed(2)}</div>
+          ${isSpecial?`<div class="porig">$${g.reg.toFixed(2)}</div>`:""}
+          <div class="plbl">per visit</div>
+        </div>
+      </div>
+      <div class="cmeta">
+        <span class="chip">${iRoute} ${g.dist.toFixed(1)} km away</span>
+        <span class="chip">${iPin} ${g.metro}</span>
+        <span class="chip">${iClock} ${g.closing}</span>
+      </div>
+      <div class="ftags">${ftags}</div>
+      ${g.notes?`<div class="cnote">${g.notes}</div>`:""}
+      <div class="cbot">
+        <div class="sw"><div class="st"><div class="sf ${rc}" style="width:${barPct}%"></div></div></div>
+        <div class="bgrp">
+          <a class="btn bmaps" href="${mapsUrl(g)}" target="_blank" rel="noopener">${iMaps}<span class="bl">Directions</span></a>
+          <a class="btn" href="${g.link}" target="_blank" rel="noopener">${iPric}<span class="bl">Pricing</span></a>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+document.getElementById("daySelect").addEventListener("change",render);
+document.getElementById("passSelect").addEventListener("change",render);
+document.getElementById("weightSlider").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
